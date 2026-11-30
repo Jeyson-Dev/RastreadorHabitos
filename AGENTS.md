@@ -121,7 +121,7 @@ Es un proyecto largo que se construye por prácticas, todas sobre el mismo dise�
 | 4 | `docs/practica4-contenedor-documentos-api.md` | Manejador de documentos (pieza 3: RF-DOC-01 a 05) · proyecto en contenedores con un solo comando (`Dockerfile`, `.dockerignore`, `docker-compose.yml`) · volúmenes persistentes · API externa con su clave como secreto (`.env` no versionado, `.env.example`) · revisión acumulada de los seis frentes | Entregada (tag `practica-4`) |
 | 5 | `docs/practica5-notificaciones-reportes.md` | Contexto del agente y criterios de aceptación antes de delegar (§1.1) · Notificaciones (pieza 4: RF-NOT-01 a 07) · cola de correos completa (RF-NOT-08 a 13) · Reportes con agregación (pieza 5: RF-REP-01 a 05) · revisión acumulada de los seis frentes | Entregada (tag `practica-5`) |
 | Asignación 3 | `docs/asignacion3-auditoria-delegacion.md` | Auditoría de lo construido en la Práctica 5 · al menos tres hallazgos con evidencia · un commit y una prueba de regresión por hallazgo · bitácora `docs/bitacora-asignacion-3.md` | Entregada (tag `asignacion-3`) |
-| Asignación 4 | `docs/asignacion4-historial-auditoria.md` | Auditoría (pieza 6: RF-AUD-01 a 07, RF-DOC-06) · pruebas de cada evento auditado · bitácora `docs/bitacora-asignacion-4.md` con el paralelo con git | En curso (tag `asignacion-4`) |
+| Asignación 4 | `docs/asignacion4-historial-auditoria.md` | Auditoría (pieza 6: RF-AUD-01 a 07, RF-DOC-06) · pruebas de cada evento auditado · bitácora `docs/bitacora-asignacion-4.md` con el paralelo con git | Entregada (tag `asignacion-4`) |
 
 **Cuando llegue una práctica nueva:** agregar su transcripción literal a `docs/`, añadir su
 fila a esta tabla y adaptar el proyecto a ella **sin romper lo que exigen las prácticas
@@ -201,10 +201,11 @@ práctica posterior diga otra cosa.
 Se tomaron con el usuario sobre el diseño de la semana 2. Si alguna choca con el enunciado
 de una práctica, prevalece el enunciado.
 
-**Stack:** C# / ASP.NET Core (.NET 10) y SQL Server con EF Core. Planificado y aún no
-implementado: credencial de sesión con JWT (Bearer token en el header `Authorization`) y un
-frontend en HTML, CSS y JavaScript plano que consume la API con `fetch`. La Práctica 1
-menciona una «interfaz» en RD-06 y en la rúbrica de Roles y administración.
+**Stack:** C# / ASP.NET Core (.NET 10) y SQL Server con EF Core. La credencial de sesión es un
+JWT (Bearer token en el header `Authorization`). El frontend vive en `frontend/` (React + Vite +
+Tailwind CSS), consume la API con `fetch` y la Api lo sirve en el mismo puerto (sección
+«Frontend» del README). La Práctica 1 menciona una «interfaz» en RD-06 y en la rúbrica de Roles
+y administración.
 
 **Arquitectura: monolito modular por proyectos.** Cada pieza es su propio `.csproj`, para que
 el compilador impida dependencias indebidas. Nunca copies código de una pieza en otra ni
@@ -284,8 +285,12 @@ está en `docs/maquina-de-estados.md`):
 - Límite de hábitos: 10, o 20 con el permiso `LIMITE_HABITOS_AMPLIADO`, que Hábitos consulta solo
   a Control de acceso (`tienePermiso`).
 - Hábitos y Metas guardan solo el `UsuarioId` del dueño, sin relación con las tablas de Control
-  de acceso. Todavía no existen `CategoriaHabito`, `HistorialEstadoMeta`, archivar, rachas ni
-  hábitos cuantitativos: se construyen cuando una práctica los pida.
+  de acceso. Las rachas se calculan al consultar (no se guardan). Un hábito se edita, se archiva
+  (conserva historial y racha, no cuenta para el límite ni se registra), se restaura o se elimina con
+  sus registros; una meta se elimina en cualquier estado y descarta al leerla el vínculo con un hábito
+  eliminado (reglas 2 y 3 de `docs/diseno-componentes-detalle.md`). Todavía no existen
+  `CategoriaHabito`, `HistorialEstadoMeta` ni hábitos cuantitativos: se construyen cuando una
+  práctica o el usuario los pida.
 
 **Docker (Práctica 4).** El proyecto corre con `docker compose up --build` tras copiar
 `.env.example` a `.env`. La composición tiene cuatro servicios: `app`, `sqlserver`, `enviador`
