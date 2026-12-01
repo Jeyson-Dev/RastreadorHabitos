@@ -31,7 +31,7 @@ hábitos de la meta entre `FechaInicio` y `FechaLimite`, ambas incluidas. Lo cal
 | Las transiciones permitidas con quién las ejecuta y su condición, las prohibidas explícitas y la resolución de cada transición, en un solo lugar (RD-04, RF-NEG-04, RF-NEG-05) | `src/Negocio/RastreadorHabitos.Modulo.Metas/Reglas/TransicionesMeta.cs` |
 | Quién ejecuta una transición y los datos de su condición | `src/Negocio/RastreadorHabitos.Modulo.Metas/Reglas/ContextoTransicion.cs` |
 | La entidad: solo cambia de estado por `CambiarEstado`, que pide a `TransicionesMeta` resolver la transición | `src/Negocio/RastreadorHabitos.Modulo.Metas/Entities/Meta.cs` |
-| Las operaciones (crear, consultar, completar, reactivar) | `src/Negocio/RastreadorHabitos.Modulo.Metas/Services/MetasService.cs` |
+| Las operaciones (crear, consultar, completar, reactivar, eliminar) | `src/Negocio/RastreadorHabitos.Modulo.Metas/Services/MetasService.cs` |
 
 La máquina es independiente de la de Gestión de permisos (RF-NEG-09): el módulo de Metas no
 referencia a Gestión de permisos ni usa `EstadoSolicitud`. Cambiar los estados de una solicitud
@@ -91,6 +91,12 @@ rechaza (`409`) y el estado no cambia.
 
 **Completada**: ninguna transición permitida parte de ese estado. `TransicionesMeta.EsTerminal`
 lo deduce de la misma tabla de permitidas.
+
+**Eliminar no es una transición.** El dueño puede eliminar su meta en cualquier estado, también
+Completada (`DELETE /api/metas/{id}`, funcionalidad F11 del README). Eliminar
+borra la meta y sus vínculos con hábitos, pero no cambia su `Estado` ni pasa por
+`Meta.CambiarEstado`: una meta Completada nunca llega a otro estado, solo deja de existir. Por eso
+no aparece en las tablas de transiciones.
 
 ```mermaid
 stateDiagram-v2
