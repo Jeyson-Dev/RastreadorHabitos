@@ -1520,7 +1520,11 @@ registro.
 - Rechazo controlado (`400`): `usuarioId` que no es un GUID, `entidad` con algo que no sean letras,
   una fecha que no es `AAAA-MM-DD` o no existe, fuera de 2000 a 2100, o `desde` posterior a `hasta`.
 
-No existe `PUT`, `PATCH`, `DELETE` ni `POST` sobre el historial: esos métodos responden `405`.
+No existe `PUT`, `PATCH`, `DELETE` ni `POST` sobre el historial: con o sin sesión, esos métodos
+sobre `/api/auditoria` y `/api/auditoria/{id}` responden `404` «No existe esa operación de la
+API.», igual que cualquier otra ruta `/api` que no existe. En la Asignación 4 respondían `405`; el
+frontend agregó después una ruta comodín para las rutas `/api` inexistentes (`Program.cs`) y desde
+entonces responden `404`. En ambos casos, ninguna operación edita ni borra el historial.
 
 ### Cómo provocar cada evento
 
