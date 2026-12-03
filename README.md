@@ -2,6 +2,34 @@
 
 Rastreador de hábitos con metas — Programación III · TDS-007 · ITLA · 2026-C-3
 
+## Inicio rápido (proyecto final)
+
+Solo hace falta **Docker** (Docker Desktop abierto, o Docker Engine con Compose v2). Desde una
+terminal:
+
+```bash
+git clone https://github.com/Jeyson-Dev/RastreadorHabitos.git
+cd RastreadorHabitos
+cp .env.example .env          # en PowerShell: Copy-Item .env.example .env
+docker compose up --build
+```
+
+La primera vez tarda unos minutos. Cuando la consola muestra `Now listening on: http://[::]:8080`:
+
+| Qué | Dirección |
+|---|---|
+| La aplicación web (frontend) y la API, en el mismo puerto | `http://localhost:5003` (la API va debajo de `/api`, por ejemplo `http://localhost:5003/api/estado`) |
+| Los correos que envía la aplicación (Mailpit): enlace de activación, recuperación de contraseña y avisos | `http://localhost:8025` |
+
+1. Regístrese en `http://localhost:5003` y abra el enlace de activación que llega a Mailpit.
+2. Para tener un Administrador, en otra terminal y desde la raíz del repositorio:
+   `docker compose exec app dotnet RastreadorHabitos.Api.dll promover-administrador <correo>`.
+3. Detener: `docker compose down` (los datos se conservan; `docker compose down -v` los borra).
+
+Las pruebas (`dotnet test` desde la raíz, con el [.NET SDK 10](https://dotnet.microsoft.com/download))
+no necesitan Docker, SQL Server ni variables de entorno. El resto de este README detalla cada
+práctica y cómo provocar cada criterio de aceptación.
+
 ## Estado de la Práctica 1 — Control de acceso
 
 | Funcionalidad | Requisitos | Estado |
@@ -94,8 +122,11 @@ Enunciado completo: [`docs/asignacion4-historial-auditoria.md`](docs/asignacion4
 
 ## Stack
 
-- C# / ASP.NET Core Web API (.NET 10)
-- SQL Server con Entity Framework Core
+- C# / ASP.NET Core Web API (.NET 10), con sesión por JWT (Bearer token)
+- SQL Server 2022 con Entity Framework Core 10
+- Frontend en React + Vite + Tailwind CSS (`frontend/`), servido por la API en el mismo puerto
+- xUnit para las pruebas
+- Docker Compose para ejecutar (API, SQL Server, enviador de la cola de correos y Mailpit)
 
 ## Requisitos previos
 
